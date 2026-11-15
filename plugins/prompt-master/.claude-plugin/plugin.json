@@ -1,0 +1,7 @@
+{
+  "name": "prompt-master",
+  "version": "0.1.0",
+  "description": "One-click button that rewrites your rough draft in the prompt box into a clear, well-structured prompt before you send it.",
+  "license": "MIT",
+  "types": "./types/index.d.ts"
+}

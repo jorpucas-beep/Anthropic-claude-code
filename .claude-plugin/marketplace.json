@@ -1,0 +1,5 @@
+{
+  "name": "anthropic-claude-code",
+  "owner": { "name": "jorpucas-beep" },
+  "plugins": [{ "name": "prompt-master", "source": "./plugins/prompt-master" }]
+}
