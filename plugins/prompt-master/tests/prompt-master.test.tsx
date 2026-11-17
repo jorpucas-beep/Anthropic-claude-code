@@ -55,3 +55,25 @@ test('an empty box is left alone', async ($, on) => {
   await $.command.run({ command: 'prompt-master', args: '', origin: { kind: 'composer' }, presentation: { isFullscreen: false, columns: 80 } })
   expect(called).toBe(false)
 })
+
+test('Mejorar prompt sends the draft to the mejorar-prompt skill', async ($, on) => {
+  let sent = ''
+  let cleared = false
+  on('prompt.read', () => ({ value: { text: 'busca evidencia sobre remimazolam', cursor: 0 } }))
+  on('prompt.fill', (_, e) => {
+    cleared = e.text === ''
+    return { isFilled: true, text: e.text, cursor: 0 }
+  })
+  on('prompt.submit', (_, e) => {
+    sent = e.text
+    return { text: e.text, origin: e.origin }
+  })
+  for (const surface of ['terminal', 'desktop'] as const) {
+    const ui = await $.ui.mount({ ...BAND, surface })
+    await ui.press({ key: 'mejorar' })
+    expect(sent.includes('mejorar-prompt')).toBe(true)
+    expect(sent.includes('busca evidencia sobre remimazolam')).toBe(true)
+    expect(cleared).toBe(true)
+    await ui.unmount()
+  }
+})

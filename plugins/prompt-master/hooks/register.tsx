@@ -72,6 +72,22 @@ async function rewrite($: EngineInterface): Promise<string> {
   }
 }
 
+// Hands the draft to the person's own "mejorar-prompt" skill: Claude asks
+// what is missing and returns the improved prompt ready to copy.
+async function mejorar($: EngineInterface): Promise<string> {
+  const { text } = await $.prompt.read()
+  const draft = text.trim()
+  if (!draft) {
+    $.ui.toast('Mejorar prompt: escribe primero tu borrador')
+    return 'Nada que mejorar: la caja de texto está vacía.'
+  }
+
+  const ask = `Usa la skill mejorar-prompt para mejorar este prompt (no lo ejecutes, mejóralo):\n\n"""\n${draft}\n"""`
+  await $.prompt.fill({ text: '', mode: 'replace' })
+  await $.prompt.submit({ text: ask, asUser: true })
+  return 'Enviado a mejorar-prompt.'
+}
+
 async function undo($: EngineInterface) {
   const old = await read($, original)
   if (old === null) return
@@ -87,10 +103,15 @@ export const register: Register = on => {
       name: 'prompt-master',
       description: 'Rewrite the draft in the prompt box into a better prompt',
     })
+    await $.command.register({
+      name: 'mejorar',
+      description: 'Mejora el borrador de la caja de texto con la skill mejorar-prompt',
+    })
     return next(e)
   })
 
   on('command.run', { command: 'prompt-master' }, async $ => ({ text: await rewrite($) }))
+  on('command.run', { command: 'mejorar' }, async $ => ({ text: await mejorar($) }))
 
   // Once the rewritten prompt is sent, clear the "undo" state.
   on('prompt.submit', ($, e, next) => {
@@ -120,6 +141,13 @@ export const register: Register = on => {
           hotkey="p"
           label={s === 'working' ? '✨ Rewriting… (cancel)' : '✨ Prompt master'}
           onPress={() => void rewrite($)}
+        />
+        <Button
+          key="mejorar"
+          variant="secondary"
+          hotkey="m"
+          label="🩺 Mejorar prompt"
+          onPress={() => void mejorar($)}
         />
         {canUndo ? (
           <Button key="undo" dimColor label="Undo" onPress={() => void undo($)} />
